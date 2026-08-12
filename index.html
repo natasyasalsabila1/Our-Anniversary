@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Our Little World</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500;1,600&family=Nunito:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============================================================
+     AMBIENT LAYER — floating hearts / stars / sparkle (JS-driven)
+     ============================================================ -->
+<div id="ambient-layer" aria-hidden="true"></div>
+
+<!-- ============================================================
+     MUSIC PLAYER — small persistent widget, mute/unmute
+     ============================================================ -->
+<div id="music-widget" class="music-widget">
+  <button id="music-toggle" class="music-toggle" aria-label="Play or pause our song">
+    <span class="music-icon">♪</span>
+  </button>
+</div>
+
+<!-- ============================================================
+     1. OPENING SCREEN
+     ============================================================ -->
+<section id="opening-screen" class="screen opening-screen">
+  <div class="opening-stars" aria-hidden="true"></div>
+  <div class="opening-content">
+    <p class="opening-eyebrow">a tiny place made just for us</p>
+    <h1 class="opening-title">Welcome to<br><span>Our Little World</span></h1>
+    <p class="opening-sub">A tiny place made just for us.</p>
+    <button id="enter-btn" class="btn btn-primary opening-enter">Enter</button>
+  </div>
+</section>
+
+<!-- ============================================================
+     MAIN APP (hidden until Enter is pressed)
+     ============================================================ -->
+<main id="app" class="app" hidden>
+
+  <!-- ---------- WORLD MAP / MAIN MENU ---------- -->
+  <section id="world-map" class="screen world-map active">
+    <header class="world-header">
+      <p class="world-eyebrow">our little world</p>
+      <h2 class="world-title">Where do you want to go?</h2>
+    </header>
+
+    <div class="constellation" id="constellation">
+      <svg class="constellation-lines" viewBox="0 0 400 520" preserveAspectRatio="none" aria-hidden="true">
+        <path id="path-1" class="path-line" d="M70,60 C 120,110 60,150 110,190"></path>
+        <path id="path-2" class="path-line" d="M110,190 C 160,230 260,220 290,250"></path>
+        <path id="path-3" class="path-line" d="M290,250 C 320,290 240,320 220,360"></path>
+        <path id="path-4" class="path-line" d="M220,360 C 190,400 300,410 290,450"></path>
+        <path id="path-5" class="path-line" d="M290,450 C 260,480 120,470 100,495"></path>
+      </svg>
+
+      <button class="star-node" data-target="our-story" style="--x:18%; --y:10%;">
+        <span class="star-icon">📖</span>
+        <span class="star-label">Our Story</span>
+        <span class="star-status" data-status="our-story"></span>
+      </button>
+
+      <button class="star-node" data-target="our-memories" style="--x:30%; --y:34%;">
+        <span class="star-icon">📸</span>
+        <span class="star-label">Our Memories</span>
+        <span class="star-status" data-status="our-memories"></span>
+      </button>
+
+      <button class="star-node" data-target="arcade-menu" style="--x:74%; --y:46%;">
+        <span class="star-icon">🎮</span>
+        <span class="star-label">Game Arcade</span>
+        <span class="star-status" data-status="arcade-menu"></span>
+      </button>
+
+      <button class="star-node" data-target="our-song" style="--x:56%; --y:66%;">
+        <span class="star-icon">🎵</span>
+        <span class="star-label">Our Song</span>
+        <span class="star-status" data-status="our-song"></span>
+      </button>
+
+      <button class="star-node is-locked" data-target="love-letter" data-lock="loveLetter" style="--x:74%; --y:82%;">
+        <span class="star-icon">💌</span>
+        <span class="star-label">Love Letter</span>
+        <span class="star-status" data-status="love-letter">🔒</span>
+      </button>
+
+      <button class="star-node is-locked" data-target="final-surprise" data-lock="finalSurprise" style="--x:26%; --y:90%;">
+        <span class="star-icon">🎁</span>
+        <span class="star-label">Final Surprise</span>
+        <span class="star-status" data-status="final-surprise">🔒</span>
+      </button>
+    </div>
+
+    <ul class="progress-list" id="progress-list" aria-label="Your journey progress">
+      <!-- Filled by JS -->
+    </ul>
+
+    <button class="reset-link" id="reset-progress">Reset My Journey</button>
+  </section>
+
+  <!-- ---------- BACK BUTTON (shared) ---------- -->
+  <button id="back-btn" class="back-btn" hidden>← Back to Our World</button>
+
+  <!-- ---------- OUR STORY ---------- -->
+  <section id="our-story" class="screen section-panel">
+    <h2 class="panel-title">Our Story</h2>
+    <div class="timeline" id="timeline">
+      <!-- Filled by JS from timelineData -->
+    </div>
+  </section>
+
+  <!-- ---------- OUR MEMORIES (GALLERY) ---------- -->
+  <section id="our-memories" class="screen section-panel">
+    <h2 class="panel-title">Our Memories</h2>
+    <p class="panel-hint">Tap a polaroid to open the memory.</p>
+    <div class="gallery" id="gallery">
+      <!-- Filled by JS from memoriesData -->
+    </div>
+  </section>
+
+  <div class="modal" id="memory-modal" hidden>
+    <div class="modal-card">
+      <button class="modal-close" data-close="memory-modal">✕</button>
+      <img id="memory-modal-img" class="modal-img" src="" alt="">
+      <p class="modal-date" id="memory-modal-date"></p>
+      <p class="modal-place" id="memory-modal-place"></p>
+      <p class="modal-caption" id="memory-modal-caption"></p>
+      <p class="modal-story" id="memory-modal-story"></p>
+    </div>
+  </div>
+
+  <!-- ---------- OUR SONG ---------- -->
+  <section id="our-song" class="screen section-panel">
+    <h2 class="panel-title">Our Song</h2>
+    <div class="song-card">
+      <img class="song-cover" id="song-cover" src="assets/images/song-cover-placeholder.jpg" alt="Song cover">
+      <div class="song-info">
+        <p class="song-title" id="song-title">[JUDUL LAGU]</p>
+        <p class="song-artist" id="song-artist">[ARTIST]</p>
+      </div>
+      <div class="song-controls">
+        <button id="song-play" class="btn btn-round" aria-label="Play or pause">▶</button>
+        <div class="song-progress-track">
+          <div class="song-progress-fill" id="song-progress-fill"></div>
+        </div>
+      </div>
+      <p class="song-reason" id="song-reason">[ALASAN LAGU INI BERARTI BAGI KAMI]</p>
+      <audio id="song-audio" src="assets/audio/our-song.mp3" preload="none"></audio>
+    </div>
+  </section>
+
+  <!-- ---------- GAME ARCADE MENU ---------- -->
+  <section id="arcade-menu" class="screen section-panel">
+    <h2 class="panel-title">Game Arcade</h2>
+    <p class="panel-hint">Finish every game to unlock the Love Letter.</p>
+    <div class="arcade-grid" id="arcade-grid">
+      <button class="arcade-card" data-target="game-quiz">
+        <span class="arcade-icon">💭</span>
+        <span class="arcade-name">How Well Do You Know Us?</span>
+        <span class="arcade-state" data-arcade-state="quiz"></span>
+      </button>
+      <button class="arcade-card" data-target="game-memory">
+        <span class="arcade-icon">🃏</span>
+        <span class="arcade-name">Memory Match</span>
+        <span class="arcade-state" data-arcade-state="memoryMatch"></span>
+      </button>
+      <button class="arcade-card" data-target="game-catch">
+        <span class="arcade-icon">❤️</span>
+        <span class="arcade-name">Catch My Heart</span>
+        <span class="arcade-state" data-arcade-state="catchHeart"></span>
+      </button>
+      <button class="arcade-card" data-target="game-unlock">
+        <span class="arcade-icon">🔒</span>
+        <span class="arcade-name">Unlock My Heart</span>
+        <span class="arcade-state" data-arcade-state="unlockHeart"></span>
+      </button>
+      <button class="arcade-card" data-target="game-whosaid">
+        <span class="arcade-icon">💬</span>
+        <span class="arcade-name">Who Said It?</span>
+        <span class="arcade-state" data-arcade-state="whoSaidIt"></span>
+      </button>
+      <button class="arcade-card" data-target="game-date">
+        <span class="arcade-icon">🌃</span>
+        <span class="arcade-name">Choose Our Date</span>
+        <span class="arcade-state" data-arcade-state="chooseDate"></span>
+      </button>
+      <button class="arcade-card" data-target="game-letter">
+        <span class="arcade-icon">✉️</span>
+        <span class="arcade-name">Build My Love Letter</span>
+        <span class="arcade-state" data-arcade-state="buildLetter"></span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ---------- GAME 1: QUIZ ---------- -->
+  <section id="game-quiz" class="screen section-panel game-panel">
+    <h2 class="panel-title">How Well Do You Know Us?</h2>
+    <div id="quiz-area" class="quiz-area"></div>
+  </section>
+
+  <!-- ---------- GAME 2: MEMORY MATCH ---------- -->
+  <section id="game-memory" class="screen section-panel game-panel">
+    <h2 class="panel-title">Memory Match</h2>
+    <div class="memory-meta">
+      <span id="memory-tries">Tries: 0</span>
+      <span id="memory-timer">Time: 0s</span>
+      <button id="memory-restart" class="btn btn-ghost btn-small">Restart</button>
+    </div>
+    <div class="memory-grid" id="memory-grid"></div>
+    <div class="secret-card" id="memory-secret" hidden>
+      <p class="secret-title">You remembered every little thing. 💗</p>
+      <img id="memory-secret-img" class="secret-img" src="" alt="">
+      <p id="memory-secret-date"></p>
+      <p id="memory-secret-place"></p>
+      <p id="memory-secret-story"></p>
+      <button class="btn btn-primary btn-small" data-continue="game-memory">Continue</button>
+    </div>
+  </section>
+
+  <!-- ---------- GAME 3: CATCH MY HEART ---------- -->
+  <section id="game-catch" class="screen section-panel game-panel">
+    <h2 class="panel-title">Catch My Heart</h2>
+    <p class="panel-hint">Catch 15 hearts in 30 seconds. Avoid the broken ones 💔.</p>
+    <div class="catch-hud">
+      <span id="catch-score">Caught: 0 / 15</span>
+      <span id="catch-time">Time: 30s</span>
+    </div>
+    <div class="catch-stage" id="catch-stage">
+      <div class="catch-basket" id="catch-basket">🧺</div>
+    </div>
+    <button class="btn btn-primary btn-small" id="catch-start">Start</button>
+    <div class="game-result" id="catch-result" hidden></div>
+    <button class="btn btn-primary btn-small" id="catch-continue" data-continue="game-catch" hidden>Continue</button>
+  </section>
+
+  <!-- ---------- GAME 4: UNLOCK MY HEART ---------- -->
+  <section id="game-unlock" class="screen section-panel game-panel">
+    <h2 class="panel-title">🔒 My Heart Is Locked</h2>
+    <p class="panel-hint">Find the password.</p>
+    <p class="unlock-clue" id="unlock-clue"></p>
+    <input type="text" id="unlock-input" class="unlock-input" placeholder="DD/MM/YYYY">
+    <button class="btn btn-primary btn-small" id="unlock-submit">Unlock</button>
+    <p class="unlock-feedback" id="unlock-feedback"></p>
+    <div class="secret-card" id="unlock-secret" hidden>
+      <p class="secret-title">🔓 Heart Unlocked</p>
+      <img id="unlock-secret-img" class="secret-img" src="" alt="">
+      <p id="unlock-secret-message"></p>
+      <button class="btn btn-primary btn-small" data-continue="game-unlock">Continue</button>
+    </div>
+  </section>
+
+  <!-- ---------- GAME 5: WHO SAID IT ---------- -->
+  <section id="game-whosaid" class="screen section-panel game-panel">
+    <h2 class="panel-title">Who Said It?</h2>
+    <div id="whosaid-area" class="quiz-area"></div>
+  </section>
+
+  <!-- ---------- GAME 6: CHOOSE OUR DATE ---------- -->
+  <section id="game-date" class="screen section-panel game-panel">
+    <h2 class="panel-title">Choose Our Date</h2>
+    <p class="panel-hint">Pick what sounds like us tonight.</p>
+    <div class="date-choices" id="date-choices"></div>
+    <div class="date-story" id="date-story" hidden></div>
+    <button class="btn btn-primary btn-small" id="date-continue" data-continue="game-date" hidden>Continue</button>
+  </section>
+
+  <!-- ---------- GAME 7: BUILD MY LOVE LETTER ---------- -->
+  <section id="game-letter" class="screen section-panel game-panel">
+    <h2 class="panel-title">Build My Love Letter</h2>
+    <p class="panel-hint">Tap the words in the right order.</p>
+    <div class="build-answer" id="build-answer"></div>
+    <div class="build-bank" id="build-bank"></div>
+    <p class="build-feedback" id="build-feedback"></p>
+  </section>
+
+  <!-- ---------- LOVE LETTER ---------- -->
+  <section id="love-letter" class="screen section-panel">
+    <h2 class="panel-title">Love Letter</h2>
+    <div class="envelope" id="envelope">
+      <div class="envelope-body">
+        <span class="envelope-seal">❤</span>
+        <p class="envelope-hint">Tap to open</p>
+      </div>
+      <div class="letter-paper" id="letter-paper">
+        <p id="letter-text" class="letter-text"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- FINAL SURPRISE ---------- -->
+  <section id="final-surprise" class="screen section-panel final-panel">
+    <div id="final-intro" class="final-intro">
+      <h2 class="panel-title">You Unlocked Everything.</h2>
+      <p class="final-sub">But there's one last thing...</p>
+      <button class="btn btn-primary" id="open-final">Open Your Final Surprise</button>
+    </div>
+    <div id="final-reveal" class="final-reveal" hidden>
+      <img id="final-photo" class="final-photo" src="assets/images/final-surprise-placeholder.jpg" alt="">
+      <p class="final-message" id="final-message"></p>
+    </div>
+  </section>
+
+</main>
+
+<div id="confetti-layer" aria-hidden="true"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
